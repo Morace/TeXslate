@@ -20,4 +20,3 @@ jni = "0.21"
 # vcpkg — Build braucht daher: TECTONIC_DEP_BACKEND=vcpkg, VCPKGRS_TRIPLET,
 # VCPKG_ROOT gesetzt (siehe build-native.sh).
 tectonic = { version = "0.16", features = ["native-tls-vendored"] }
-tectonic_bundles = { version = "0.4.1", default-features = false }

@@ -223,8 +223,7 @@
     <string name="next_error">下一个错误</string>
     <string name="error_line_prefix">"第 %1$d 行： "</string>
     <string name="explain">解释</string>
-    <string name="loading_bundle">正在准备 TeX 宏包 …\n仅首次需要。</string>
-    <string name="error_bundle_install_failed">无法准备随应用提供的 TeX 宏包：%1$s</string>
+    <string name="loading_bundle">正在下载 TeX 宏包 …\n仅首次需要，可能耗时约一分钟。</string>
     <string name="preview_not_compiled">尚未编译，\n请点击“编译”。</string>
 
     <!-- 首版草稿之后新增（2026-08 起）/ added after the first draft (since 2026-08) -->

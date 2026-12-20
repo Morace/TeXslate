@@ -42,9 +42,6 @@ target/
 *.pdb
 # Kompilierte native Libs werden beim Build erzeugt, nicht committen:
 app/src/main/jniLibs/**/*.so
-app/src/main/assets/tectonic-bundle.zip
-app/src/main/assets/tectonic-bundle.sha256
-__pycache__/
 
 # biber-Runtime der thesis-Edition: cross-gebaute Binaries + Baum-Zip werden
 # extern bereitgestellt (siehe app/src/thesis/README.md), nicht in Git (Blob-Bloat

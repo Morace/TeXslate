@@ -221,10 +221,8 @@ The full edition (with biber) and all builds are on the
   — the recommended install path during the beta.
 - Requirements: **Android 8.0+**, allow “install from unknown sources”.
 
-> The GitHub Actions APK includes the complete Tectonic TeX package bundle, so
-> its first compile works without an internet connection. Builds made directly
-> from source without the generated bundle asset (including the F-Droid build)
-> still download the bundle the first time they compile.
+> The **first compile** downloads the TeX package bundle once over the network
+> (~1–2 min); a hint is shown. After that TeXslate works fully offline.
 
 ## Native build (Tectonic)
 
@@ -279,10 +277,7 @@ The **Build phone APK** workflow builds the `core` edition for `arm64-v8a` on
 every push to `main`. To build for a 32-bit ARM phone, open the workflow in the
 Actions tab, choose **Run workflow**, and select `armeabi-v7a`. Download the
 matching `texslate-<abi>-apk` artifact from the completed run, then install the
-APK on your phone. The workflow downloads and embeds Tectonic's complete TeX
-bundle in the APK, so the first compile needs no network. This makes the APK
-substantially larger than a source build; the bundle is generated during CI and
-is not checked into Git. The APK is debug-signed and needs no repository secrets.
+APK on your phone. It is debug-signed and does not require repository secrets.
 
 > **Status:** `x86_64` (emulator) and `arm64-v8a` (real devices) are built and
 > tested — the arm64 build runs on Galaxy Tab S8 Ultra, S9 (Android 16) and Tab

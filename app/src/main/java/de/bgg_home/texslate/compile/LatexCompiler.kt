@@ -12,7 +12,6 @@ import de.bgg_home.texslate.storage.ProjectStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
 
 /**
  * Dünne Orchestrierungsschicht über der nativen Compile-Brücke.
@@ -104,23 +103,9 @@ object LatexCompiler {
                 }
                 val toCompile = epsResult.rewritten ?: source
                 val fontConfig = FontStore.ensureReady(context)
-                val bundleZip = try {
-                    TectonicBundleInstaller.ensureInstalled(context)?.absolutePath.orEmpty()
-                } catch (e: IOException) {
-                    return@withContext CompileResult.preflightError(
-                        line = null,
-                        message = context.getString(
-                            R.string.error_bundle_install_failed,
-                            e.message ?: e.javaClass.simpleName,
-                        ),
-                    )
-                }
                 val compiled =
-                    compileWithFontFallback(
-                        context, toCompile, jobDir, fontConfig, bundleZip, continueOnErrors,
-                    )
-                val result =
-                    withIndex(compiled, jobDir, toCompile, fontConfig, bundleZip, continueOnErrors)
+                    compileWithFontFallback(context, toCompile, jobDir, fontConfig, continueOnErrors)
+                val result = withIndex(compiled, jobDir, toCompile, fontConfig, continueOnErrors)
                 val extraNotes = buildList {
                     // Tectonic fährt tex → bibtex/biber → tex, aber KEIN makeindex.
                     // `document.idx` entsteht also, `document.ind` nie – das
@@ -190,7 +175,6 @@ object LatexCompiler {
         source: String,
         jobDir: File,
         fontConfig: String,
-        bundleZip: String,
         continueOnErrors: Boolean,
     ): CompileResult {
         var current = source
@@ -225,7 +209,7 @@ object LatexCompiler {
                 )
             }
         }
-        var result = runEngine(current, jobDir, fontConfig, bundleZip, continueOnErrors)
+        var result = runEngine(current, jobDir, fontConfig, continueOnErrors)
         var rounds = 0
         while (rounds++ < MAX_FONT_FALLBACK_ROUNDS) {
             val missing = result.errors
@@ -240,7 +224,7 @@ object LatexCompiler {
                 FontFallback.replaceMissingFontInFiles(jobDir, missing) ?: break
             }
             notes += context.getString(R.string.font_fallback_note, missing, replacement)
-            result = runEngine(current, jobDir, fontConfig, bundleZip, continueOnErrors)
+            result = runEngine(current, jobDir, fontConfig, continueOnErrors)
         }
         // \usepackage[T1]{fontenc} aus der pdfLaTeX-Welt: XeTeX lässt dann Zeichen
         // jenseits von Latin-1 still weg (č, š, ł …, Issue #13). Nur in diesem Fall
@@ -254,7 +238,7 @@ object LatexCompiler {
             if (adaptedMain != null || adaptedFiles.isNotEmpty()) {
                 adaptedMain?.let { current = it }
                 notes += context.getString(R.string.compat_fontenc_removed, lost.take(8).joinToString(" "))
-                result = runEngine(current, jobDir, fontConfig, bundleZip, continueOnErrors)
+                result = runEngine(current, jobDir, fontConfig, continueOnErrors)
             }
         }
         // Fehler gegen den ZULETZT kompilierten Quelltext auswerten, Hinweise anhängen.
@@ -278,7 +262,6 @@ object LatexCompiler {
         jobDir: File,
         source: String,
         fontConfig: String,
-        bundleZip: String,
         continueOnErrors: Boolean,
     ): CompileResult {
         val idx = File(jobDir, "document.idx")
@@ -288,7 +271,7 @@ object LatexCompiler {
         if (ind.exists() && runCatching { ind.readText() }.getOrNull() == built) return result
         val withIndex = runCatching {
             ind.writeText(built)
-            runEngine(source, jobDir, fontConfig, bundleZip, continueOnErrors)
+            runEngine(source, jobDir, fontConfig, continueOnErrors)
         }.getOrNull() ?: return result
 
         // Sicherheitsnetz: Ein selbstgebautes Verzeichnis darf ein Dokument, das
@@ -308,16 +291,10 @@ object LatexCompiler {
         source: String,
         jobDir: File,
         fontConfig: String,
-        bundleZip: String,
         continueOnErrors: Boolean,
     ): CompileResult {
         val json = RustBridge.tectonicCompileToFile(
-            source,
-            jobDir.absolutePath,
-            localWallClockEpoch(),
-            fontConfig,
-            bundleZip,
-            continueOnErrors,
+            source, jobDir.absolutePath, localWallClockEpoch(), fontConfig, continueOnErrors,
         )
         return CompileResult.fromJson(json, source)
     }

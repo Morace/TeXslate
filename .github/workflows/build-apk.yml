@@ -14,16 +14,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-36" "ndk;27.2.12479018"
@@ -36,7 +38,7 @@ jobs:
             cmake flex gettext gperf libtool-bin ninja-build pkg-config zip
 
       - name: Check out vcpkg
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: microsoft/vcpkg
           ref: 2026.06.24

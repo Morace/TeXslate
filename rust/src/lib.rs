@@ -150,6 +150,8 @@ pub extern "system" fn Java_de_bgg_1home_texslate_RustBridge_tectonicCompileToFi
     // Absoluter Pfad einer fonts.conf (siehe FontStore). Wird via FONTCONFIG_FILE
     // an fontconfig durchgereicht, damit \setmainfont{<Name>} auflöst. Leer → aus.
     fontconfig_file: JString<'a>,
+    // Optionaler Pfad zum mitgelieferten, lokalen Tectonic-Bundle als ZIP.
+    bundle_zip: JString<'a>,
     // Overleaf-artiges „Trotz Fehlern kompilieren": Engine hält bei TeX-Fehlern
     // nicht an (halt_on_error aus). Da Tectonic ohnehin mehrere Läufe bis zur
     // Stabilität macht, funktionieren damit auch .aux-Zweipass-Tricks in einem
@@ -169,6 +171,10 @@ pub extern "system" fn Java_de_bgg_1home_texslate_RustBridge_tectonicCompileToFi
         .get_string(&fontconfig_file)
         .map(|s| s.into())
         .unwrap_or_default();
+    let bundle_zip: String = match env.get_string(&bundle_zip) {
+        Ok(s) => s.into(),
+        Err(_) => return jstr(&mut env, r#"{"ok":false,"error":"bundle_zip ungültig"}"#),
+    };
 
     // Panics abfangen, statt den App-Prozess zu verlieren: Tectonic `unwrap()`t an
     // einigen Stellen selbst — z.B. in `PersistentConfig::default_bundle`, wenn das
@@ -177,7 +183,14 @@ pub extern "system" fn Java_de_bgg_1home_texslate_RustBridge_tectonicCompileToFi
     // abbrechen (SIGABRT) — die App war weg, ohne Meldung. Auf dem Gerät
     // reproduziert (30.07.2026). Mit catch_unwind wird daraus ein normaler Fehler.
     let result = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        compile_to_dir(&source, &dir, build_epoch, &font_config, continue_on_errors != 0)
+        compile_to_dir(
+            &source,
+            &dir,
+            build_epoch,
+            &font_config,
+            &bundle_zip,
+            continue_on_errors != 0,
+        )
     })) {
         Ok(r) => r,
         Err(payload) => Err(err_no_log(panic_message(payload))),
@@ -216,12 +229,14 @@ fn compile_to_dir(
     dir: &str,
     build_epoch: jlong,
     font_config: &str,
+    bundle_zip: &str,
     continue_on_errors: bool,
 ) -> Result<CompileOk, CompileErr> {
     use tectonic::config::PersistentConfig;
     use tectonic::driver::{OutputFormat, ProcessingSessionBuilder};
     use tectonic::status::NoopStatusBackend;
     use tectonic::unstable_opts::UnstableOptions;
+    use tectonic_bundles::{zip::ZipBundle, Bundle};
 
     // Wie in tectonicCompile: Tectonics Cache (app_dirs2/XDG) aufs beschreibbare
     // App-Verzeichnis biegen, sonst schlägt der Bundle-Cache fehl.
@@ -247,9 +262,15 @@ fn compile_to_dir(
 
     let config = PersistentConfig::open(false)
         .map_err(|e| err_no_log(format!("Konfiguration öffnen fehlgeschlagen: {}", e)))?;
-    let bundle = config
-        .default_bundle(false)
-        .map_err(|e| err_no_log(format!("Paket-Bundle laden fehlgeschlagen: {}", e)))?;
+    let bundle: Box<dyn Bundle> = if bundle_zip.is_empty() {
+        config
+            .default_bundle(false)
+            .map_err(|e| err_no_log(format!("Paket-Bundle laden fehlgeschlagen: {}", e)))?
+    } else {
+        Box::new(ZipBundle::open(bundle_zip).map_err(|e| {
+            err_no_log(format!("Offline-Paket-Bundle öffnen fehlgeschlagen: {}", e))
+        })?)
+    };
     let format_cache = config
         .format_cache_path()
         .map_err(|e| err_no_log(format!("Format-Cache-Pfad fehlgeschlagen: {}", e)))?;

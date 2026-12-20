@@ -242,6 +242,7 @@
     <string name="dismiss_errors">Meldungen ausblenden</string>
     <string name="error_line_prefix">"Zeile %1$d: "</string>
     <string name="explain">Erklären</string>
-    <string name="loading_bundle">Lade TeX-Pakete …\nDas passiert nur beim ersten Mal und kann eine Minute dauern.</string>
+    <string name="loading_bundle">Bereite TeX-Pakete vor …\nDas passiert nur beim ersten Mal.</string>
+    <string name="error_bundle_install_failed">Die mitgelieferten TeX-Pakete konnten nicht vorbereitet werden: %1$s</string>
     <string name="preview_not_compiled">Noch nicht kompiliert.\nTippe auf „Kompilieren“.</string>
 </resources>

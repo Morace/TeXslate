@@ -244,6 +244,7 @@
     <string name="dismiss_errors">Dismiss messages</string>
     <string name="error_line_prefix">"Line %1$d: "</string>
     <string name="explain">Explain</string>
-    <string name="loading_bundle">Downloading TeX packages …\nThis happens only the first time and may take a minute.</string>
+    <string name="loading_bundle">Preparing TeX packages …\nThis happens only the first time.</string>
+    <string name="error_bundle_install_failed">Could not prepare the bundled TeX packages: %1$s</string>
     <string name="preview_not_compiled">Not compiled yet.\nTap “Compile”.</string>
 </resources>

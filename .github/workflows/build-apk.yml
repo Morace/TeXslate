@@ -39,6 +39,32 @@ jobs:
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-36" "ndk;27.2.12479018"
 
+      - name: Restore offline TeX bundle cache
+        id: tectonic-bundle-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/tectonic-bundle.zip
+            app/src/main/assets/tectonic-bundle.sha256
+          key: tectonic-default-bundle-v33
+
+      - name: Package offline TeX bundle
+        if: steps.tectonic-bundle-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 4 --retry-all-errors \
+            https://relay.fullyjustified.net/default_bundle_v33.tar \
+            --output /tmp/default_bundle_v33.tar
+          curl --fail --location --retry 4 --retry-all-errors \
+            https://relay.fullyjustified.net/default_bundle_v33.tar.index.gz \
+            --output /tmp/default_bundle_v33.tar.index.gz
+          python3 scripts/package_tectonic_bundle.py \
+            /tmp/default_bundle_v33.tar \
+            /tmp/default_bundle_v33.tar.index.gz \
+            app/src/main/assets/tectonic-bundle.zip
+          sha256sum app/src/main/assets/tectonic-bundle.zip \
+            | cut -d ' ' -f 1 > app/src/main/assets/tectonic-bundle.sha256
+
       - name: Select Android target
         id: target
         env:

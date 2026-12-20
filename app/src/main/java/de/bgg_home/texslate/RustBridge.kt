@@ -58,13 +58,15 @@ object RustBridge {
      *   {"ok":Boolean,"pdfPath":String,"synctexPath":String,"log":String,"error":String}
      * → auf Kotlin-Seite von [de.bgg_home.texslate.compile.CompileResult.fromJson] geparst.
      *
-     * Blockiert (Compile + evtl. Netzwerk) → nur vom Hintergrund-Thread rufen.
+     * Blockiert (Compile + ggf. Netzwerk bei lokalen Builds ohne Bundle-Asset)
+     * → nur vom Hintergrund-Thread rufen.
      */
     external fun tectonicCompileToFile(
         texSource: String,
         jobDir: String,
         buildEpochSeconds: Long,
         fontconfigFile: String,
+        bundleZip: String,
         continueOnErrors: Boolean,
     ): String
 }

@@ -166,7 +166,7 @@ done
 abi_to_triplet() { case "$1" in
   x86_64)     echo "x64-android" ;;
   arm64-v8a)  echo "arm64-android" ;;
-  armeabi-v7a) echo "arm-android" ;;
+  armeabi-v7a) echo "arm-neon-android" ;;
   x86)        echo "x86-android" ;;
   *) echo "UNBEKANNT"; return 1 ;;
 esac }

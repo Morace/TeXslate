@@ -234,7 +234,7 @@ FreeType, graphite2, libpng, fontconfig) — we use **vcpkg** as
 
 ```bash
 # Rust + Android targets + cargo-ndk
-rustup target add x86_64-linux-android aarch64-linux-android
+rustup target add x86_64-linux-android aarch64-linux-android armv7-linux-androideabi
 cargo install cargo-ndk
 
 # NDK: via Android Studio → SDK Manager → SDK Tools → "NDK (Side by side)"
@@ -249,13 +249,15 @@ git clone https://github.com/microsoft/vcpkg "$VCPKG_ROOT" && "$VCPKG_ROOT"/boot
 ANDROID_NDK_HOME=~/Android/Sdk/ndk/<version> "$VCPKG_ROOT"/vcpkg install --triplet x64-android \
   "harfbuzz[core,freetype,graphite2,icu,png]" freetype graphite2 icu libpng fontconfig
 # for real tablets also: --triplet arm64-android
+# for 32-bit ARM (NEON): --triplet arm-neon-android
 ```
 
 **Build:**
 
 ```bash
 ./build-native.sh                    # x86_64 (emulator)
-./build-native.sh x86_64 arm64-v8a   # both (arm64 needs the arm64-android stack)
+./build-native.sh x86_64 arm64-v8a   # both (requires each ABI's vcpkg stack)
+# 32-bit ARM phones: ./build-native.sh armeabi-v7a (requires arm-neon-android)
 ./gradlew :app:assembleDebug         # builds one APK per ABI (ABI splits)
 ./gradlew :app:installDebug          # installs the variant matching the device
 ```

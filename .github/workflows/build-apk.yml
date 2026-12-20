@@ -52,7 +52,7 @@ jobs:
               ;;
             armeabi-v7a)
               echo "abi=$ABI" >> "$GITHUB_OUTPUT"
-              echo "triplet=arm-android" >> "$GITHUB_OUTPUT"
+              echo "triplet=arm-neon-android" >> "$GITHUB_OUTPUT"
               echo "rust_target=armv7-linux-androideabi" >> "$GITHUB_OUTPUT"
               ;;
             *)

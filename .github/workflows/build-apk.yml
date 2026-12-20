@@ -76,6 +76,7 @@ jobs:
           path: vcpkg
 
       - name: Set up vcpkg and Android dependencies
+        id: vcpkg-install
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
@@ -84,6 +85,16 @@ jobs:
             freetype graphite2 icu libpng fontconfig
         env:
           VCPKG_TRIPLET: ${{ steps.target.outputs.triplet }}
+
+      - name: Print vcpkg compiler diagnostics
+        if: failure() && steps.vcpkg-install.outcome == 'failure'
+        run: |
+            for file in vcpkg/buildtrees/detect_compiler/*android*.log; do
+              if [ -f "$file" ]; then
+                echo "===== $file ====="
+                cat "$file"
+              fi
+            done
 
       - name: Set up Rust and cargo-ndk
         run: |

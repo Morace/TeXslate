@@ -139,8 +139,9 @@ truly on the device, without a cloud or a PC*:
 | File access   | Storage Access Framework (SAF), sharing via `FileProvider` |
 | AI assistant  | optional, BYOK — Anthropic · OpenAI · Gemini over `HttpURLConnection` (no networking dependency); keys encrypted via Android Keystore |
 
-**ABI targets:** `arm64-v8a` (real devices) + `x86_64` (emulator), each as its own
-APK (ABI splits). `armeabi-v7a` (older 32-bit devices) is still open.
+**ABI targets:** `arm64-v8a` and `armeabi-v7a` (real devices) plus `x86_64`
+(emulator), each as its own APK (ABI splits). The 32-bit variant can be built
+from the GitHub Actions workflow; physical-device testing is still pending.
 
 ## Status
 
@@ -266,8 +267,9 @@ The script places `libtexslate_native.so` **and** `libc++_shared.so` in
 `app/src/main/jniLibs/<abi>/` (HarfBuzz/ICU are C++ and need the NDK runtime).
 
 **ABI splits** produce separate APKs per architecture (each native Tectonic lib is
-~60 MB), e.g. `app-arm64-v8a-debug.apk` (~80 MB, for the tablet) and
-`app-x86_64-debug.apk` (for the emulator) under `app/build/outputs/apk/debug/`.
+~60 MB), e.g. `app-arm64-v8a-debug.apk` (~80 MB, for the tablet),
+`app-armeabi-v7a-debug.apk` (for 32-bit phones) and `app-x86_64-debug.apk`
+(for the emulator) under `app/build/outputs/apk/debug/`.
 
 ### Build a phone APK on GitHub
 
@@ -279,7 +281,8 @@ APK on your phone. It is debug-signed and does not require repository secrets.
 
 > **Status:** `x86_64` (emulator) and `arm64-v8a` (real devices) are built and
 > tested — the arm64 build runs on Galaxy Tab S8 Ultra, S9 (Android 16) and Tab
-> S5e (Android 11), including local compile. `armeabi-v7a` (32-bit) is still open.
+> S5e (Android 11), including local compile. The `armeabi-v7a` build compiles;
+> physical-device verification is pending.
 
 ## License
 

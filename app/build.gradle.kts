@@ -103,6 +103,7 @@ android {
     }
     // Pro ABI eine eigene APK statt einer fetten Universal-APK. Jede native
     // Tectonic-Lib ist ~60 MB – so bleibt die Tablet-APK (arm64-v8a) halb so groß.
+    // armeabi-v7a wird für ältere 32-Bit-Geräte separat gebaut.
     // installDebug installiert automatisch die zum Gerät passende Variante.
     splits {
         abi {

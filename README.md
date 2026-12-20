@@ -270,10 +270,10 @@ The script places `libtexslate_native.so` **and** `libc++_shared.so` in
 ### Build a phone APK on GitHub
 
 The **Build phone APK** workflow builds the `core` edition for `arm64-v8a` on
-every push to `main`, or on demand from the Actions tab. Download the
-`texslate-arm64-v8a-apk` artifact from the completed workflow run, then install
-the APK on your phone. It is a debug-signed APK and does not require repository
-secrets.
+every push to `main`. To build for a 32-bit ARM phone, open the workflow in the
+Actions tab, choose **Run workflow**, and select `armeabi-v7a`. Download the
+matching `texslate-<abi>-apk` artifact from the completed run, then install the
+APK on your phone. It is debug-signed and does not require repository secrets.
 
 > **Status:** `x86_64` (emulator) and `arm64-v8a` (real devices) are built and
 > tested — the arm64 build runs on Galaxy Tab S8 Ultra, S9 (Android 16) and Tab

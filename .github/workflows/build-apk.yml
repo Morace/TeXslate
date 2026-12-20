@@ -5,6 +5,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      abi:
+        description: Android device architecture
+        required: true
+        type: choice
+        options:
+          - arm64-v8a
+          - armeabi-v7a
+        default: arm64-v8a
 
 permissions:
   contents: read
@@ -30,6 +39,28 @@ jobs:
       - name: Install Android SDK and NDK
         run: sdkmanager "platforms;android-36" "ndk;27.2.12479018"
 
+      - name: Select Android target
+        id: target
+        env:
+          ABI: ${{ github.event.inputs.abi || 'arm64-v8a' }}
+        run: |
+          case "$ABI" in
+            arm64-v8a)
+              echo "abi=$ABI" >> "$GITHUB_OUTPUT"
+              echo "triplet=arm64-android" >> "$GITHUB_OUTPUT"
+              echo "rust_target=aarch64-linux-android" >> "$GITHUB_OUTPUT"
+              ;;
+            armeabi-v7a)
+              echo "abi=$ABI" >> "$GITHUB_OUTPUT"
+              echo "triplet=arm-android" >> "$GITHUB_OUTPUT"
+              echo "rust_target=armv7-linux-androideabi" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported Android ABI: $ABI" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Install native build tools
         run: |
           sudo apt-get update
@@ -48,18 +79,23 @@ jobs:
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          ./vcpkg/vcpkg install --triplet arm64-android \
+          ./vcpkg/vcpkg install --triplet "$VCPKG_TRIPLET" \
             "harfbuzz[core,freetype,graphite2,icu,png]" \
             freetype graphite2 icu libpng fontconfig
+        env:
+          VCPKG_TRIPLET: ${{ steps.target.outputs.triplet }}
 
       - name: Set up Rust and cargo-ndk
         run: |
-          rustup target add aarch64-linux-android
+          rustup target add "$RUST_TARGET"
           cargo install cargo-ndk --version 3.5.4 --locked
+        env:
+          RUST_TARGET: ${{ steps.target.outputs.rust_target }}
 
       - name: Build native Android library
-        run: ./build-native.sh arm64-v8a
+        run: ./build-native.sh "$ANDROID_ABI"
         env:
+          ANDROID_ABI: ${{ steps.target.outputs.abi }}
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
 
       - name: Build installable APK
@@ -68,7 +104,7 @@ jobs:
       - name: Upload phone APK
         uses: actions/upload-artifact@v4
         with:
-          name: texslate-arm64-v8a-apk
-          path: app/build/outputs/apk/core/debug/*arm64-v8a*.apk
+          name: texslate-${{ steps.target.outputs.abi }}-apk
+          path: app/build/outputs/apk/core/debug/*${{ steps.target.outputs.abi }}*.apk
           if-no-files-found: error
           retention-days: 14

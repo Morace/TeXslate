@@ -267,6 +267,14 @@ The script places `libtexslate_native.so` **and** `libc++_shared.so` in
 ~60 MB), e.g. `app-arm64-v8a-debug.apk` (~80 MB, for the tablet) and
 `app-x86_64-debug.apk` (for the emulator) under `app/build/outputs/apk/debug/`.
 
+### Build a phone APK on GitHub
+
+The **Build phone APK** workflow builds the `core` edition for `arm64-v8a` on
+every push to `main`, or on demand from the Actions tab. Download the
+`texslate-arm64-v8a-apk` artifact from the completed workflow run, then install
+the APK on your phone. It is a debug-signed APK and does not require repository
+secrets.
+
 > **Status:** `x86_64` (emulator) and `arm64-v8a` (real devices) are built and
 > tested — the arm64 build runs on Galaxy Tab S8 Ultra, S9 (Android 16) and Tab
 > S5e (Android 11), including local compile. `armeabi-v7a` (32-bit) is still open.
